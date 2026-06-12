@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Trail Training</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html,body{background:#FAFAF8;min-height:100%;-webkit-tap-highlight-color:transparent;}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@17/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel" data-presets="react">
+var {useState,useEffect,useRef,useMemo}=React;
+
+
+if(typeof document!=="undefined"){
+  document.documentElement.style.background="#FAFAF8";
+  if(document.body)document.body.style.background="#FAFAF8";
+}
+
+var EX={
+  mbem:{name:"Mind Body Energy Movements",muscles:"Full body activation, lymphatic, nervous system",cues:"Lymphatic Hops: bounce lightly on both feet 60 sec.|Body Wave: gentle spinal undulation head to toe 60 sec.|Arm Swings: cross arms in front and open wide 60 sec.|Trunk Twists: feet planted, rotate torso left and right 60 sec.|Dead Arms: shake both arms loose from shoulder 60 sec.|Golf Swings: big sweeping arm swings like a golf stroke 60 sec.|March Slap: march in place, slap thighs on each step 60 sec.|Windmill: opposite hand to opposite foot bends 60 sec.|Ballerina: slow rises onto toes, arms float out 60 sec.|Face Tapping: tap cheeks, jaw, forehead, temples 60 sec.",note:"10 exercises x 1 min = 15 min total. Primary warmup for all hike and cycling days - energizes without loading the spine. On hike and bike days McKenzie would sensitize the disc before hours of compression. MBEM wakes up the nervous system and mobilizes joints with zero spinal load.",sets:"10 exercises | 1 min each | 15 min total",video:"https://www.google.com/search?q=MIND+BODY+ENERGY+MOVEMENTS+(FLOW+2+WITH+TAPPING+3+MIN)&ie=UTF-8&oe=UTF-8&hl=en-us&client=safari&zx=1770216954514&no_sw_cr=1#fpstate=ive&vld=cid:b31a573c,vid:2cGkDnj7b6g,st:0"},
+  warmup:{name:"McKenzie Protocol",muscles:"Spinal extension, disc centralization, core activation",cues:"Cat-cow x10: all fours, arch spine up then sag down. This primes the disc.|Lie face down, arms bent under shoulders. Hips on floor, legs relaxed.|Press chest up slowly using arms only. Hold 2 sec. Lower slowly. x10.|Lie on your back, knees bent, feet flat. 10 pelvic tilts — flatten lower back, hold 2 sec, release.|Do NOT sit up or bend forward immediately after. Take 30 sec to stand slowly.",note:"This is one complete bracketed protocol: mobilize → extend → re-neutralize. Cat-cow opens the disc space, McKenzie centralizes, pelvic tilts return to neutral. STOP if pain radiates down your leg. Repeat mid-day and evening — those sessions matter as much as morning.",sets:"Cat-cow x10 | Press-up x10 | Pelvic tilts x10 | Repeat mid-day + evening"},
+  decompHang:{name:"Decompression Hang",muscles:"Spine, lats, shoulders",cues:"Stand under a pull-up bar. Grip with both hands shoulder-width apart, palms facing away.|Let your feet leave the ground and hang completely relaxed. Do not pull yourself up.|Let your spine lengthen under its own weight. Breathe slowly. Start with 1 minute and work your way longer over time.|Step down gently. Do not drop.",note:"One continuous hang is the goal — sustained traction is what decompresses the disc. Passive only, no pulling. Skip if your shoulder feels unstable.",sets:"1 continuous hang | start at 1 min, build longer"},
+  mcKenzie:{name:"McKenzie Protocol",muscles:"Spinal extension, disc centralization, core activation",cues:"Cat-cow x10: all fours, arch spine up then sag down. This primes the disc.|Lie face down, arms bent under shoulders. Hips on floor, legs relaxed.|Press chest up slowly using arms only. Hold 2 sec. Lower slowly. x10.|Lie on your back, knees bent, feet flat. 10 pelvic tilts — flatten lower back, hold 2 sec, release.|Do NOT sit up or bend forward immediately after. Take 30 sec to stand slowly.",note:"This is one complete bracketed protocol: mobilize → extend → re-neutralize. Cat-cow opens the disc space, McKenzie centralizes, pelvic tilts return to neutral. STOP if pain radiates down your leg. Repeat mid-day and evening — those sessions matter as much as morning.",sets:"Cat-cow x10 | Press-up x10 | Pelvic tilts x10 | Repeat mid-day + evening"},
+  preSwimPrep:{name:"Pre-Swim Prep",muscles:"Rotator cuff, thoracic spine, hip flexors",cues:"Shoulder circles: slow large circles forward x10, backward x10.|Arm pendulums: lean forward one hand on wall, opposite arm hangs and swings in circles. x10 each direction, each arm.|Thoracic rotation: sit tall, arms crossed over chest, hips square. Rotate left x10, right x10 — move from mid-back only.|Hip flexor stretch: kneeling lunge, squeeze rear glute, lean forward until you feel the stretch in the front hip. Hold 45 sec each side x2.",note:"This is the pool-specific prep. Shoulders need synovial fluid before freestyle and backstroke load. Thoracic rotation in the stroke comes from T-spine — if it's locked, L4/L5 compensates. Hip flexors that are tight pull the pelvis forward and distort your kick mechanics.",sets:"Shoulder circles x10 | Pendulums x10 | Thoracic rotation x10 | Hip flexors 45sec x2"},
+  hipFlex:{name:"Hip Flexor Stretch",muscles:"Iliopsoas, rectus femoris",cues:"Kneel on right knee, left foot forward.|Squeeze right glute then lean hips forward.|Feel stretch in front of right hip.|Hold 45 sec. Switch sides.",note:"If you feel it in your back instead of hip, tuck pelvis more.",sets:"Kneel | Squeeze glute | Lean forward | 45 sec x2 each"},
+  pigeon:{name:"Pigeon Pose",muscles:"Piriformis, hip external rotators",cues:"From all fours: slide right knee toward right hand.|Left leg straight behind. Lower hips toward floor.|Hold 60 sec breathing slowly.|90-90 option: sit with both knees at 90 degrees.",note:"Never force this. Use 90-90 if pigeon hurts your knee.",sets:"Front shin angled | 60 sec each side"},
+  itBand:{name:"IT Band and Clamshell",muscles:"IT band, gluteus medius",cues:"IT band: stand near wall, cross right foot over left, lean hip away. Hold 30 sec.|Clamshell: side-lying, knees bent, rotate top knee up. 15-20 reps.",note:"IT band syndrome is the most common hiker overuse injury. Do both.",sets:"IT band stretch | Clamshell x15-20 | 2 rounds"},
+  calfStretch:{name:"Calf and Achilles Stretch",muscles:"Gastrocnemius, soleus, Achilles",cues:"Straight knee: wall, one foot back, heel down. Hold 45 sec.|Bent knee: same position, bend back knee. Hold 45 sec.",note:"Both versions required. Bent-knee targets the Achilles specifically.",sets:"Straight knee | Bent knee | 45 sec each version"},
+  hamstring:{name:"Supine Hamstring Stretch",muscles:"Hamstrings, sciatic nerve",cues:"Lie flat on back. Loop towel around right foot.|Raise toward ceiling as comfortable. Hold 45-60 sec.|Breathe slowly. Repeat other side.",note:"If you feel tingling down the leg, back off - that is the sciatic nerve.",sets:"Supine towel raise | 45-60 sec each side"},
+  catcow:{name:"Cat-Cow Mobility",muscles:"Spinal extensors, multifidus",cues:"All fours, wrists under shoulders.|Cat: exhale, round spine up, tuck chin.|Cow: inhale, sag belly down, lift head.|Move slowly with breath.",note:"Spinal mobilization not a stretch. Never force either end.",sets:"Cat | Cow with breath | 10-15 slow reps"},
+  mcgill:{name:"McGill Big 3 - See Individual Exercises",muscles:"Deep spinal stabilizers, multifidus, obliques",cues:"Do Dead Bug, Side Plank, and Bird Dog as separate exercises.|Not within 30 min of waking.|Dead Bug: 2x5 each side.|Side Plank: 10 reps/side.|Bird Dog: 2x5 each side.",note:"NOT within 30 minutes of waking. Split into individual exercises for separate weight tracking. Dead Bug replaces the curl-up - no spinal flexion, superior for disc patients.",sets:"Dead Bug | Side Plank | Bird Dog"},
+  gluteBridge:{name:"Weighted Glute Bridge",muscles:"Glutes, hamstrings, core",cues:"Set up mat with neck rest in place. Position barbell across hips with padded hip protector.|Plant feet hip-width, knees bent. Arms at sides.|Drive through heels and upper back, squeeze glutes hard, lift hips until body is straight from knees to shoulders.|Hold 1-2 sec at top. Lower slowly. Never hyperextend the lower back at the top.",note:"Barbell hip thrust is the gold standard for glute development. Zero lumbar shear. Last weight: 50 lbs, moving to 60 lbs. The padded hip protector is essential — do not skip it.",sets:"Hip belt drive | Squeeze at top | 3x10"},
+  deadBug:{name:"Dead Bug",muscles:"Deep core stabilizers, transverse abdominis, multifidus",cues:"Lie on back, arms straight up toward ceiling, knees bent at 90 degrees over hips.|Press lower back firmly into the floor — maintain this contact throughout.|Slowly lower opposite arm and leg toward the floor simultaneously. Exhale as you lower.|Stop just before lower back lifts off floor. Return slowly. Switch sides.|2 sets of 5 each side. Quality over speed.",note:"Replaces the curl-up in the McGill Big 3. Trains deep stabilizers without spinal flexion or disc compression. The lower back must stay flat on the floor — the moment it lifts, the rep is done. This is the tell for disc patients.",sets:"Back flat to floor | Opposite arm + leg | 2x5 each side"},
+  sidePlank:{name:"Side Plank",muscles:"Obliques, gluteus medius, lateral core",cues:"Elbow directly under shoulder. Stack feet or stagger them for stability.|Lift hips — body forms a straight line from head to heels.|Option: add dumbbell on hip for added resistance.|Hold position or perform hip dips: lower hip to floor slowly, raise back up.|10 reps or holds per side. Keep hips stacked.",note:"One of the three pillars of spinal stability. Progress by adding weight on the hip or extending the hold duration. Never let the hips sag or rotate forward.",sets:"Elbow under shoulder | Hips stacked | 10 reps/side"},
+  birdDog:{name:"Bird Dog",muscles:"Multifidus, erector spinae, glutes",cues:"All fours, wrists under shoulders, knees under hips. Spine neutral — not arched or rounded.|Brace core, then extend right arm and left leg simultaneously. Hips stay completely level.|Hold briefly at the top. Return slowly without touching down.|Option: strap ankle weight and hold dumbbell in extended hand.|2 sets of 5 each side.",note:"The purest deep stabilizer exercise for the lumbar spine. Hips staying level is everything — if they rotate, the weight is too heavy or the rep is too fast. Never sacrifice level hips for range of motion.",sets:"Hips level | Opposite arm + leg | 2x5 each side"},
+  rdl:{name:"Romanian Deadlift",muscles:"Hamstrings, glutes, spinal erectors",cues:"Stand hip-width, weights in hands.|Soft knee bend throughout.|Push hips BACK as weights slide down thighs. Back flat.|Lower until hamstring stretch, drive hips forward to stand.",note:"L4/L5/S1: Start with zero weight and a dowel along your spine to feel when it breaks neutral. Stop the descent the moment you feel any lumbar rounding - for you that may be only 30-40 degrees at first. Hip hinge mechanics matter more than depth. Never round the lower back under load.",sets:"Hip hinge | Bar slides down thighs | 3 sets x12"},
+  goblet:{name:"Goblet Squat",muscles:"Quads, glutes, core",cues:"Hold weight at chest with both hands.|Feet shoulder-width, toes out slightly.|Push knees out over toes as you descend.|Squat to parallel. Drive through heels.",note:"Weight at chest keeps torso upright which protects the disc.",sets:"Squat to parallel | Knees out | 3x12-15",video:"https://youtube.com/shorts/lRYBbchqxtI"},
+  bss:{name:"Bulgarian Split Squat",muscles:"Quads, glutes, single-leg stability",cues:"Rear foot elevated on bench. Front foot far enough that shin stays vertical.|Lower until rear knee approaches floor.|Drive through front heel to return.|Start bodyweight then add dumbbells.",note:"Front knee must track over 2nd and 3rd toes - never cave inward.",sets:"Rear foot elevated | Shin vertical | 3x8-10 each leg"},
+  slRDL:{name:"Single-Leg RDL",muscles:"Hamstrings, glutes, hip stabilizers",cues:"Stand on right leg, soft bend. Hold dumbbell in LEFT hand.|Push hips back while free leg rises behind.|Torso and free leg form straight line.|Drive hip forward to return.",note:"Use wall for fingertip balance when learning.",sets:"Single leg hip hinge | 3x8-10 each leg"},
+  stepUp:{name:"Step-Up with Calf Raise",muscles:"Quads, glutes, calves, ankle stability",cues:"Box at chosen height. Step up with right foot, drive through heel.|At top: rise onto ball of foot, hold 1 sec. This is where the ankle and hip stability chain is trained.|Lower slowly. Alternate legs.",note:"The calf raise at the top builds exactly the ankle-to-hip stability you need on uneven trail terrain — loose rock, roots, off-camber footing. The instability at height is the point. Progress box height as strength and stability improve.",sets:"Step up | Calf raise at top | 3x10-12 each leg"},
+  eccCalf:{name:"Eccentric Heel Drop",muscles:"Gastrocnemius, soleus, Achilles",cues:"Stand on step edge, heels hanging.|Rise up on BOTH feet together.|Lower on ONE foot only, slowly over 4-5 seconds.|Rise on both feet again. Repeat.",note:"Both-up/one-down is the starting protocol. The benefit is in the eccentric lowering. Once you can do 3x15 with good control, progress to full single-leg. Done on rest days only - never after a hike or in gym sessions.",sets:"Both feet up | ONE leg down 4-5 sec | 3x15 each leg",video:"https://youtube.com/shorts/epgJdM2muzI"},
+  latPD:{name:"Lat Pulldown",muscles:"Latissimus dorsi, trapezius, rear deltoids",cues:"Grip bar wider than shoulder-width, palms forward.|Lean back slightly 10-15 degrees.|Pull bar to upper chest driving elbows DOWN and BACK.|Squeeze shoulder blades. Control the return.",note:"Never pull behind head. The trapezius is where pack straps sit.",sets:"Elbows down and back | 3-4x10-12",video:"https://youtube.com/shorts/hnSqbBk15tw"},
+  row:{name:"Seated Cable Row",muscles:"Mid trapezius, rhomboids, rear deltoids",cues:"Sit upright, feet on platform.|Pull to lower chest, elbows driving back.|Squeeze shoulder blades hard at end.|Control the return. Torso stays upright.",note:"No rocking back. Pack posture over 6+ hours needs this endurance.",sets:"Elbows back | Squeeze blades | 3-4x10-12",video:"https://youtube.com/shorts/qD1WZ5pSuvk"},
+  ohp:{name:"Seated Overhead Dumbbell Press",muscles:"Deltoids, upper trapezius, triceps",cues:"Seat with back support. Lower back pressed firmly into seat back throughout.|Dumbbells at ear level, elbows at 90 degrees.|Brace core hard before pressing.|Press straight up overhead. Control the lowering.",note:"Back support is essential - do NOT use a backless bench. Keeping lower back pressed into the seat prevents lumbar extension which compresses L4/L5.",sets:"Back into seat | Press up | Core braced | 3x10-12"},
+  facePull:{name:"Face Pull",muscles:"Rear deltoids, external rotators, rotator cuff",cues:"Cable at face height. Pull to face.|Elbows OUT and UP - higher than hands.|Rotate forearms at end, knuckles to ceiling.|Lightweight, high reps.",note:"Corrects rounded shoulder posture from desk work.",sets:"Elbows high | Rotate out | 3x15-20 light"},
+  pallof:{name:"Pallof Press",muscles:"Core anti-rotation",cues:"Cable at chest height. Stand sideways to anchor.|Hold at chest. Brace core hard.|Press arms straight out. Hold 2 sec. Return.|Hips and shoulders stay square.",note:"Closer to anchor is easier. Step away to progress.",sets:"Press out | Hold 2 sec | 3x10-12 each direction",video:"https://www.youtube.com/watch?v=xeFp4MXad98"},
+  carry:{name:"Loaded Carries",muscles:"Trapezius, grip, lateral core",cues:"Farmer: heavy dumbbells both hands, walk 40-60 feet, turn, return.|Suitcase: ONE dumbbell, resist leaning toward it. Spine vertical.",note:"If you lean sideways during suitcase carry, the weight is too heavy.",sets:"Farmer both | Suitcase one side | 3-4 rounds"},
+  stepDown:{name:"Box Step-Down",muscles:"Quad eccentric, knee stabilizers",cues:"Stand on box 12-18 inches. Weight on right leg.|Lower left foot to floor over 4-5 full seconds.|Right knee must not cave inward.|Left foot barely touches, then return.",note:"Control not range. Watch knee in mirror.",sets:"Lower 4-5 sec | Knee tracks toes | 3x10-12 each leg"},
+  packFit:{name:"Pack Fitting Protocol",muscles:"Injury prevention technique",cues:"Loosen ALL straps before putting pack on.|Hip belt FIRST: on hip bones, tighten. This carries 80-90 percent of weight.|Shoulder straps: just touching, not bearing weight.|Sternum strap: clip and snug.",note:"Refit every time you put the pack on. Straps loosen while hiking.",sets:"Hip belt first | Shoulder straps after | Every hike"},
+  poles:{name:"Trekking Pole Technique",muscles:"Reduces knee compression 25 percent",cues:"Height: elbow at 90 degrees when tip on ground.|Uphill: shorten 5-10cm. Downhill: lengthen 5-10cm.|Thread hand UP through strap from below then grip.|Right pole plants as left foot strikes.",note:"Use lightweight poles - carbon fiber or aluminum under 1 lb each. Push through the strap, do not grip tightly.",sets:"Right pole + left foot rhythm | Every hike from Wk 1"},
+  yoga:{name:"Yoga Flow - Active Recovery",muscles:"Full body mobility, nervous system reset",cues:"Sun salutations x3: from standing, forward fold lightly, plank, cobra, downward dog, step forward, rise.|Warrior I and II x3 each side.|Supine hamstring stretch: lie flat, towel around foot, raise leg toward ceiling, lower back stays flat on floor. 60 sec each side.|Supine twist 60 sec each side.|Legs up the wall 3-5 min.",note:"Seated forward fold removed — sitting and reaching for toes applies massive outward pressure on the back of L4/L5 discs. Supine hamstring stretch achieves the same result with the spine fully supported and neutral on the floor.",sets:"Sun salutations | Warriors | Supine hamstring | Supine twist | Legs up wall | 15-20 min"},
+  shoulderPrep:{name:"Shoulder Circles and Pendulums",muscles:"Rotator cuff, deltoids, thoracic mobility",cues:"Arm circles: stand tall, make slow large circles forward x10 then backward x10.|Pendulums: lean forward with one hand on wall, let the other arm hang and swing gently in circles. 10 circles each direction each arm.|Cross-body swings: arms straight, swing across body and open wide alternating x10.|Goal: warm synovial fluid in the shoulder joint before load.",note:"The shoulder joint is under continuous load during freestyle and backstroke. Cold shoulders in the pool are the fastest way to develop rotator cuff irritation. These take 2 minutes and matter.",sets:"Circles x10 each direction | Pendulums x10 | Cross-body x10"},
+  thoracicRotation:{name:"Thoracic Rotation",muscles:"Thoracic spine, intercostals, lats",cues:"Sit on bench or chair, feet flat. Arms crossed over chest.|Rotate torso slowly left as far as comfortable, hold 2 sec.|Rotate right, hold 2 sec. Keep hips square and facing forward.|Repeat x10 each direction. Move from the mid-back, not the lower back.",note:"Freestyle and backstroke require full thoracic rotation with each stroke. Restricted T-spine forces compensation at L4/L5. Two minutes here protects your disc in the water.",sets:"Seated | Hips square | Rotate mid-back | 10 each side"},
+  swim:{name:"Swimming - Disc Safe",muscles:"Lats, shoulders, trapezius",cues:"Freestyle or backstroke ONLY. No breaststroke - frog kick compresses L4/L5.|Easy conversational pace. 20-40 min.|Long relaxed strokes. Rotate body with each freestyle stroke.",note:"NO breaststroke ever. Your baseline: 500yd backstroke + 500yd freestyle = 1000yd in ~40 min.",sets:"Backstroke 500yd | Freestyle 500yd | 1000yd ~40 min"},
+  cycling:{name:"Road Cycling - Disc Safe",muscles:"Quads, glutes, cardiovascular",cues:"Saddle height: slight bend in knee at bottom of stroke.|Higher handlebars than aggressive position to reduce lumbar flexion.|Cadence 80-90 RPM. Spin, do not grind.|Core lightly engaged throughout.",note:"If lower back hurts while cycling, raise handlebars first.",sets:"80-90 RPM | Spin not grind | Ph1: 25-45 min"}
+};
+
+var PHASES=[
+  {id:1,name:"Foundation",dates:"May 26 - Jun 28",weeks:"Wk 1-4",color:"#34C759",lb:"#F0FFF4",focus:"Build the base your disc needs before any loaded hiking.",notes:["Bracketed McKenzie protocol every morning, mid-day, and evening: cat-cow before, press-up x10 x3 sets, on your back, knees bent re-neutralize after","Gym 2x/week Mon + Thu: Glute Bridge weeks 1-2, RDL weeks 3-4 with dowel","Walk Tue + Fri building from 30 to 50 min. Walk/Run intervals begin Week 3","Swim + McGill every Wednesday. Backstroke and freestyle only.","Trail hike Saturday, no pack, 3-5 miles. Focus on footwork.","Cycling + recovery Sunday 45-60 min then hip flexors, calves, yoga, heel drops","No pack on any hike until Phase 2"]},
+  {id:2,name:"Load Intro",dates:"Jun 29 - Jul 26",weeks:"Wk 5-8",color:"#007AFF",lb:"#F0F6FF",focus:"One loaded hike per week. Build pack tolerance progressively.",notes:["One loaded hike per week only - Saturday. PT correction: disc needs full 7 days between loaded sessions.","Monday is unloaded walk 3-5 miles. Not a pack hike.","Pack weight: 10 lbs week 5, 15 lbs week 6, 20 lbs week 7, 25 lbs week 8","Hip flexor stretch before every hike - tight flexors compress L4/L5","Gym build adds OHP, Face Pull, Goblet Squat, BSS, Step-Up. No single-leg RDL.","Cycling Thursday 35-50 min. Sunday cycling + full recovery mobility."]},
+  {id:3,name:"Real Conditions",dates:"Jul 27 - Aug 23",weeks:"Wk 9-12",color:"#FF9500",lb:"#FFF8F0",focus:"Simulate the trip. One loaded hike per week. Peak Test Aug 8-9.",notes:["One loaded hike per week - Saturday only. Monday and Thursday are unloaded walks.","Monday: easy walk 4-5 miles no pack. Thursday: hill walk 3-4 miles no pack.","Peak Test Aug 8-9: two consecutive days, 8 miles each at 30 lbs. Sleep on sleeping pad each night.","Pack weight: 25 lbs weeks 9-10, 30 lbs week 11 Peak Test, 18 lbs week 12 deload","Week 12 hard deload: reduce all intensity 40 percent. Protect the gains.","Gym drops to maintenance only - not the week to PR"]},
+  {id:4,name:"Taper",dates:"Aug 24 - Sep 6",weeks:"Wk 13-15",color:"#AF52DE",lb:"#FBF0FF",focus:"Protect the investment. Arrive recovered.",notes:["Easy cycling, swim, walk only. No heavy gym. No long hikes.","Shakeout hike Thursday Week 13: 3-4 miles at full 30 lb pack. Find hot spots now.","Bracketed McKenzie protocol every morning without exception","3 full rest days before departure Sep 7","Hydrate aggressively the final 3 days"]}
+];
+
+var PEAKT1="Sat Aug 08 2026";
+var PEAKT2="Sun Aug 09 2026";
+var FD=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+var FM=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+var MN=["January","February","March","April","May","June","July","August","September"];
+var DW=["M","T","W","T","F","S","S"];
+var DOT={rest:"#C5C0BB",walk:"#34C759",hike:"#FF6600",gym:"#FF9900",swim:"#007AFF",cycle:"#FFCC00",mobility:"#CC3399"};
+var TLBL={rest:"Rest",walk:"Walk",hike:"Hike",gym:"Gym",swim:"Swim",cycle:"Ride",mobility:"Mobility"};
+var WEIGHTED=["rdl","goblet","bss","slRDL","stepUp","stepDown","latPD","row","ohp","facePull","pallof","carry","gluteBridge","deadBug","sidePlank","birdDog"];
+var PILL_COLORS={Cycling:"#FFCC00",Gym:"#FF9900",Hike:"#FF6600",Run:"#34C759",Swim:"#007AFF",Walk:"#34C759"};
+var ACT_TYPES=["Cycling","Gym","Hike","Run","Swim","Walk"];
+
+function mkWarmup(){return ["EX:warmup","EX:decompHang"];}
+function mkHikePre(){return ["EX:hipFlex"];}
+function mkHikeWarmup(){return ["EX:mbem","EX:hipFlex"];}
+function mkCycleWarmup(){return ["EX:mbem"];}
+function mkHikePost(){return ["EX:hipFlex","EX:calfStretch"];}
+function mkMob(){return ["EX:mcgill","EX:hipFlex","EX:pigeon","EX:itBand","EX:calfStretch","EX:hamstring","EX:catcow"];}
+
+function getPlan(dateStr,phase,jsDay,phWk){
+  var d=(jsDay+6)%7;
+  var w=phWk<0?0:phWk>3?3:phWk;
+  if(dateStr===PEAKT1)return{label:"Peak Test Day 1 - 30 lbs",type:"hike",steps:mkHikeWarmup().concat(["Hike 8 miles at 30 lbs. 80 percent of trip mileage. Two-day simulation."],mkHikePost(),["Tonight: sleep on your sleeping pad."])};
+  if(dateStr===PEAKT2)return{label:"Peak Test Day 2 - 30 lbs",type:"hike",steps:mkHikeWarmup().concat(["Hike 8 miles at 30 lbs. Finish strong. Sleep on your sleeping pad tonight."],mkHikePost())};
+  if(phase===1){
+    var wt=["30","35","40","45"][w];
+    var ii=w>=2;
+    var itxt="IWT:30 min";
+    if(d===0)return{label:"IWT Walk",type:"walk",steps:(w%2===1?["EX:mbem"]:mkWarmup()).concat(["EX:deadBug","EX:sidePlank","EX:birdDog",itxt])};
+    if(d===1)return{label:"Gym A - Posterior + Upper",type:"gym",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","EX:latPD","EX:row",w<2?"EX:gluteBridge":"EX:rdl","EX:pallof"])};
+    if(d===2)return{label:"Swim + McGill",type:"swim",steps:mkWarmup().concat(["EX:preSwimPrep","EX:swim"])};
+    if(d===3)return{label:"Gym B - Legs + Shoulder",type:"gym",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","EX:stepUp","EX:goblet","EX:ohp","EX:facePull","EX:pallof"])};
+    if(d===4)return{label:"IWT Walk",type:"walk",steps:(w%2===0?["EX:mbem"]:mkWarmup()).concat(["EX:deadBug","EX:sidePlank","EX:birdDog",itxt])};
+    if(d===5)return{label:"Trail Hike - No Pack",type:"hike",steps:mkHikeWarmup().concat(["Hike 3-5 miles, no pack. Real terrain. Focus on footwork and breathing rhythm."],mkHikePost())};
+    return{label:"Cycling + Recovery",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Road bike 45-60 min. Easy pace. This is your decompression ride.","HDR:Post-ride mobility (15-20 min)","EX:deadBug","EX:sidePlank","EX:birdDog","EX:hipFlex","EX:calfStretch","EX:yoga","EX:eccCalf","EX:catcow"])};
+  }
+  if(phase===2){
+    var lbs2=["10","15","20","25"][w];
+    var mi2=["3-4","4-5","5-6","6-7"][w];
+    var miL2=["6","7","7-8","8"][w];
+    var cy2=["35","40","40","50"][w];
+    if(d===0){var monWalk=["3","4","4","5"][w];return{label:"IWT Walk",type:"walk",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","IWT:"+monWalk+" miles"])};}
+    if(d===1)return{label:"Swim + McGill",type:"swim",steps:mkWarmup().concat(["EX:preSwimPrep","EX:swim"])};
+    if(d===2)return{label:"Gym - Build",type:"gym",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","EX:latPD","EX:row","EX:ohp","EX:facePull","EX:rdl","EX:goblet","EX:bss","EX:stepUp","EX:pallof","EX:carry"])};
+    if(d===3)return{label:"Cycling "+cy2+" min",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Road bike "+cy2+" min.","EX:hipFlex","EX:calfStretch"])};
+    if(d===4)return{label:"IWT Walk",type:"walk",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","IWT:30 min"])};
+    if(d===5)return{label:"Long Hike "+miL2+" mi at "+lbs2+" lbs",type:"hike",steps:mkHikeWarmup().concat(["Hike "+miL2+" miles at "+lbs2+" lbs. Time on feet."],mkHikePost(),["NOTE:Note back feel tonight and tomorrow morning."])};
+    return{label:"Cycling + Recovery",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Road bike 45-60 min. Easy pace.","HDR:Post-ride mobility (15-20 min)","EX:deadBug","EX:sidePlank","EX:birdDog","EX:hipFlex","EX:calfStretch","EX:yoga","EX:eccCalf","EX:catcow"])};
+  }
+  if(phase===3){
+    var lbs3=["25","25","30","18"][w]; // Wk9:25, Wk10:25, Wk11:30(Peak Test), Wk12:18(deload 40%)
+    if(d===0)return{label:"IWT Walk",type:"walk",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","IWT:4-5 miles"])};
+    if(d===1)return{label:"Recovery Swim",type:"swim",steps:mkWarmup().concat(["EX:hipFlex","Easy recovery swim. Backstroke preferred. 20-25 min.","EX:swim"])};
+    if(d===2)return{label:"Gym - Maintenance",type:"gym",steps:mkWarmup().concat(["EX:mcgill","NOTE:Maintenance weight only — not the week to PR.","EX:latPD","EX:row","EX:ohp","EX:rdl","EX:bss","EX:slRDL","EX:carry"])};
+    if(d===3)return{label:"IWT Walk",type:"walk",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","IWT:3-4 miles — hills"])};
+    if(d===4)return{label:"Road Cycling 45 min",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Road bike 45 min.","EX:hipFlex","EX:calfStretch"])};
+    if(d===5)return{label:"Long Hike at "+lbs3+" lbs",type:"hike",steps:mkHikeWarmup().concat(["Hike 6-8 miles at "+lbs3+" lbs."],mkHikePost(),["NOTE:Note back feel tonight and tomorrow morning."])};
+    return{label:"Cycling + Recovery",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Road bike 45-60 min. Easy pace.","HDR:Post-ride mobility (15-20 min)","EX:deadBug","EX:sidePlank","EX:birdDog","EX:hipFlex","EX:calfStretch","EX:yoga","EX:eccCalf","EX:catcow"])};
+  }
+  if(d===0)return{label:"Easy Cycling 30 min",type:"cycle",steps:mkCycleWarmup().concat(["EX:cycling","Easy road bike 30 min."])};
+  if(d===1)return{label:"Easy Swim + McGill",type:"swim",steps:mkWarmup().concat(["EX:mcgill","Easy swim 20 min.","EX:swim"])};
+  if(d===2)return{label:"IWT Walk",type:"walk",steps:mkWarmup().concat(["EX:deadBug","EX:sidePlank","EX:birdDog","IWT:30 min"])};
+  if(d===3)return{label:"Shakeout Hike - 30 lbs",type:"hike",steps:mkHikeWarmup().concat(["Wear everything you will wear on the trip.","Hike 3-4 miles at full 30 lb pack. Find hot spots now."],mkHikePost())};
+  if(d===4)return{label:"Full Mobility",type:"mobility",steps:mkWarmup().concat(["EX:hipFlex","EX:pigeon","EX:itBand","EX:calfStretch","EX:hamstring","EX:catcow","EX:yoga","NOTE:Apply heat. Trust the training."])};
+  if(d===5)return{label:"Rest",type:"rest",steps:mkWarmup().concat(["NOTE:Rest. Final gear check. Hydrate."])};
+  return{label:"Rest",type:"rest",steps:mkWarmup().concat(["NOTE:Rest. Hydrate. Visualize the trail."])};
+}
+
+function genDays(){
+  var days=[];
+  var cur=new Date(2026,4,26);
+  var end=new Date(2026,8,6);
+  var p1=new Date(2026,4,26).getTime();
+  var p2=new Date(2026,5,29).getTime();
+  var p3=new Date(2026,6,27).getTime();
+  var p4=new Date(2026,7,24).getTime();
+  while(cur<=end){
+    var ms=cur.getTime();
+    var ph=ms<p2?1:ms<p3?2:ms<p4?3:4;
+    var phs=ph===1?p1:ph===2?p2:ph===3?p3:p4;
+    var phWk=Math.floor((ms-phs)/(7*86400000));
+    var plan=getPlan(cur.toDateString(),ph,cur.getDay(),phWk);
+    days.push({date:new Date(cur),dateStr:cur.toDateString(),phase:ph,gridCol:(cur.getDay()+6)%7,label:plan.label,type:plan.type,steps:plan.steps});
+    cur.setDate(cur.getDate()+1);
+  }
+  return days;
+}
+
+function buildGrids(days){
+  var byM={};
+  for(var i=0;i<days.length;i++){
+    var d=days[i];
+    var k=d.date.getFullYear()+"-"+d.date.getMonth();
+    if(!byM[k])byM[k]={month:d.date.getMonth(),year:d.date.getFullYear(),days:[]};
+    byM[k].days.push(d);
+  }
+  var res=[];
+  var ks=Object.keys(byM);
+  for(var ki=0;ki<ks.length;ki++){
+    var e=byM[ks[ki]];
+    var cells=[];
+    for(var p=0;p<e.days[0].gridCol;p++)cells.push(null);
+    for(var di=0;di<e.days.length;di++)cells.push(e.days[di]);
+    var wks=[];
+    for(var ci=0;ci<cells.length;ci+=7)wks.push(cells.slice(ci,ci+7));
+    while(wks[wks.length-1].length<7)wks[wks.length-1].push(null);
+    res.push({month:e.month,year:e.year,weeks:wks});
+  }
+  return res;
+}
+
+function dkey(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+function skey(d,i){return dkey(d)+"-"+i;}
+function getPh(id){for(var i=0;i<PHASES.length;i++)if(PHASES[i].id===id)return PHASES[i];return null;}
+function isEx(s){return typeof s==="string"&&s.indexOf("EX:")===0;}
+function resolveStep(s){if(isEx(s)){var k=s.slice(3);return EX[k]?EX[k].name:s;}return s;}
+
+function storageGet(key){
+  if(typeof window!=="undefined"&&window.storage){
+    return window.storage.get(key,false).then(function(r){
+      if(!r||!r.value)return null;
+      try{return JSON.parse(r.value);}catch(e){return null;}
+    }).catch(function(){return null;});
+  }
+  try{var v=localStorage.getItem(key);return Promise.resolve(v?JSON.parse(v):null);}catch(e){return Promise.resolve(null);}
+}
+function storageSet(key,val){
+  if(typeof window!=="undefined"&&window.storage){
+    try{window.storage.set(key,JSON.stringify(val),false).catch(function(){});}catch(e){}
+    return;
+  }
+  try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}
+}
+
+function YTIcon(props){
+  var w=props.w||27;var h=props.h||19;
+  return (
+    <svg width={w} height={h} viewBox="0 0 71 50">
+      <path d="M69.8 7.8a8.9 8.9 0 0 0-6.3-6.3C57.8 0 35.5 0 35.5 0S13.2 0 7.5 1.5A8.9 8.9 0 0 0 1.2 7.8C0 13.6 0 25 0 25s0 11.4 1.2 17.2a8.9 8.9 0 0 0 6.3 6.3C13.2 50 35.5 50 35.5 50s22.3 0 28-1.5a8.9 8.9 0 0 0 6.3-6.3C71 36.4 71 25 71 25s0-11.4-1.2-17.2z" fill="#FF3B30"/>
+      <polygon points="28,14 28,36 50,25" fill="white"/>
+    </svg>
+  );
+}
+
+function CloseBtn(props){
+  return (
+    <button onClick={props.onClick} style={{position:"absolute",top:12,right:12,width:28,height:28,background:"transparent",border:"none",cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="13" fill="none" stroke="#C5C0BB" strokeWidth="1"/>
+        <line x1="10" y1="10" x2="18" y2="18" stroke="#C5C0BB" strokeWidth="1"/>
+        <line x1="18" y1="10" x2="10" y2="18" stroke="#C5C0BB" strokeWidth="1"/>
+      </svg>
+    </button>
+  );
+}
+
+function StepInput(props){
+  var v=parseInt(props.value)||0;
+  var mn=props.min!=null?props.min:0;
+  var st=props.step||1;
+  var hasSuggestion=props.suggestion&&!props.value;
+  var displayVal=hasSuggestion?props.suggestion:(v||"");
+  var bs={width:32,height:36,border:"none",background:"#FAFAF8",fontSize:18,cursor:"pointer",color:"#635F5C",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"};
+  return (
+    <div style={{flex:1}}>
+      <p style={{margin:"0 0 3px",fontSize:10,color:"#8C8884"}}>{props.label}</p>
+      <div style={{display:"flex",alignItems:"center",border:"1px solid #E3DED9",borderRadius:6,overflow:"hidden",height:36}}>
+        <button onClick={function(){props.onChange(String(Math.max(mn,v-st)));}} style={bs}>-</button>
+        <span style={{flex:1,textAlign:"center",fontSize:13,fontWeight:hasSuggestion?400:v?600:400,color:hasSuggestion?"#C5C0BB":v?"#1C1A18":"#C5C0BB"}}>{displayVal||props.placeholder||"0"}</span>
+        <button onClick={function(){props.onChange(String(v+st));}} style={bs}>+</button>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  var sv=useState("cal");var view=sv[0];var setView=sv[1];
+  var sd=useState(null);var selDay=sd[0];var setSelDay=sd[1];
+  var se=useState(null);var selEx=se[0];var setSelEx=se[1];
+  var sp=useState(0);var activePhase=sp[0];var setPhase=sp[1];
+  var sc=useState({});var checked=sc[0];var setChecked=sc[1];
+  var sdn=useState({});var dayDone=sdn[0];var setDayDone=sdn[1];
+  var sl=useState({});var logData=sl[0];var setLogData=sl[1];
+  var slf=useState({});var logForm=slf[0];var setLogForm=slf[1];
+  var sls=useState(false);var logSaved=sls[0];var setLogSaved=sls[1];
+  var spt=useState("");var pasteText=spt[0];var setPasteText=spt[1];
+  var spm=useState("");var pasteMsg=spm[0];var setPasteMsg=spm[1];
+  var sex=useState(false);var extracting=sex[0];var setExtracting=sex[1];
+  var sem=useState("");var extractMsg=sem[0];var setExtractMsg=sem[1];
+  var sal=useState("");var activityLabel=sal[0];var setActivityLabel=sal[1];
+  var sep=useState(null);var exPanelTop=sep[0];var setExPanelTop=sep[1];
+  var slw=useState({});var lastWeights=slw[0];var setLastWeights=slw[1];
+  var sig=useState(false);var showIwtGuide=sig[0];var setShowIwtGuide=sig[1];
+  var lastWeightsRef=useRef({});
+  var actLabelRef=useRef("");
+  var todayRef=useRef(null);
+  var doneBtnRef=useRef(null);
+  var checkedRef=useRef({});
+  var dayDoneRef=useRef({});
+  var logDataRef=useRef({});
+
+  var allDays=useMemo(function(){return genDays();},[]);
+  var todayStr=new Date().toDateString();
+  var tn=new Date();
+  var today0=new Date(tn.getFullYear(),tn.getMonth(),tn.getDate());
+
+  useEffect(function(){
+    storageGet("tt-checked").then(function(ch){if(ch){checkedRef.current=ch;setChecked(ch);}});
+    storageGet("tt-done").then(function(dn){if(dn){dayDoneRef.current=dn;setDayDone(dn);}});
+    storageGet("tt-log").then(function(lg){if(lg){logDataRef.current=lg;setLogData(lg);}});
+    storageGet("tt-weights").then(function(lw){if(lw){lastWeightsRef.current=lw;setLastWeights(lw);}});
+  },[]);
+
+  useEffect(function(){checkedRef.current=checked;},[checked]);
+  useEffect(function(){dayDoneRef.current=dayDone;},[dayDone]);
+  useEffect(function(){logDataRef.current=logData;},[logData]);
+  useEffect(function(){lastWeightsRef.current=lastWeights;},[lastWeights]);
+
+  function persist(ch,dn,lg){
+    var saveChecked=ch||checkedRef.current;
+    var saveDone=dn||dayDoneRef.current;
+    var saveLog=lg||logDataRef.current;
+    storageSet("tt-checked",saveChecked);
+    storageSet("tt-done",saveDone);
+    storageSet("tt-log",saveLog);
+  }
+  function persistNow(){
+    storageSet("tt-checked",checkedRef.current);
+    storageSet("tt-done",dayDoneRef.current);
+    storageSet("tt-log",logDataRef.current);
+    storageSet("tt-weights",lastWeightsRef.current);
+  }
+
+  function toggleStep(day,i,total){
+    setChecked(function(prev){
+      var next=Object.assign({},prev);
+      next[skey(day.date,i)]=!prev[skey(day.date,i)];
+      var allDone=true;
+      for(var j=0;j<total;j++){if(!next[skey(day.date,j)]){allDone=false;break;}}
+      checkedRef.current=next;
+      setDayDone(function(pd){
+        var nd=Object.assign({},pd);
+        nd[dkey(day.date)]=allDone;
+        dayDoneRef.current=nd;
+        setTimeout(persistNow,0);
+        return nd;
+      });
+      return next;
+    });
+  }
+
+  function markAllDone(day){
+    setChecked(function(prev){
+      var next=Object.assign({},prev);
+      for(var i=0;i<day.steps.length;i++)next[skey(day.date,i)]=true;
+      checkedRef.current=next;
+      setDayDone(function(pd){
+        var nd=Object.assign({},pd);
+        nd[dkey(day.date)]=true;
+        dayDoneRef.current=nd;
+        setTimeout(persistNow,0);
+        return nd;
+      });
+      return next;
+    });
+  }
+
+  function undoAllDone(day){
+    var dk=dkey(day.date);
+    setChecked(function(ch){
+      var next=Object.assign({},ch);
+      for(var si=0;si<day.steps.length;si++)delete next[skey(day.date,si)];
+      checkedRef.current=next;
+      setDayDone(function(pd){
+        var nd=Object.assign({},pd);
+        nd[dk]=false;
+        dayDoneRef.current=nd;
+        setTimeout(persistNow,0);
+        return nd;
+      });
+      return next;
+    });
+  }
+
+  function saveLog(day){
+    var entry=Object.assign({},logForm);
+    entry.ts=new Date().toISOString();
+    entry.dateLabel=FD[day.date.getDay()]+" "+day.date.getDate()+" "+FM[day.date.getMonth()];
+    entry.activity=day.label;
+    entry.activityType=day.type;
+    setLogData(function(prev){
+      var next=Object.assign({},prev);
+      next[dkey(day.date)]=entry;
+      logDataRef.current=next;
+      setTimeout(persistNow,0);
+      return next;
+    });
+    setLogSaved(true);
+    setTimeout(function(){setLogSaved(false);},2000);
+  }
+
+  function handleScreenshot(e,label){
+    var files=e.target.files;
+    if(!files||!files.length)return;
+    setExtracting(true);setExtractMsg("");
+    var allFiles=Array.from(files);
+    var fields={};
+    var found=0;
+    var prompt="Look at this workout screenshot. Return ONLY lines where you found data:\nDURATION: [time e.g. 0:38:53]\nDISTANCE: [distance with unit e.g. 1.66 mi]\nACTIVE CAL: [number]\nAVG HR: [number]\nMAX HR: [number]\nMIN HR: [number]\nPACE: [e.g. 18'02\"/mi]\nELEV GAIN: [e.g. 480 ft]\nAVG SPEED: [e.g. 16.5 mph]\nYARDS: [pool yards]\nSWIM PACE: [e.g. 3'53\"/100yd]\nLAPS: [number]\nSkip missing data. Do not guess.";
+    function findVal(text,lbl){
+      var lines=text.split("\n");
+      for(var i=0;i<lines.length;i++){
+        var line=lines[i].trim();
+        if(line.indexOf(lbl)===0){var val=line.slice(lbl.length).trim();if(val&&val!=="N/A"&&val!=="-")return val;}
+      }
+      return null;
+    }
+    function parseOne(file,cb){
+      var reader=new FileReader();
+      reader.onerror=cb;
+      reader.onload=function(ev){
+        try{
+          var res=ev.target.result;
+          if(!res||typeof res!=="string"){cb();return;}
+          var ci=res.indexOf(",");
+          if(ci<0){cb();return;}
+          var b64=res.slice(ci+1);
+          if(!b64||b64.length<100){cb();return;}
+          var mt=file.type||"image/jpeg";
+          if(["image/jpeg","image/png","image/gif","image/webp","image/heic"].indexOf(mt)<0)mt="image/jpeg";
+          fetch("https://api.anthropic.com/v1/messages",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:300,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mt,data:b64}},{type:"text",text:prompt}]}]})
+          }).then(function(r){return r.json();}).then(function(data){
+            if(data.error){setExtractMsg("API error: "+data.error.message);setExtracting(false);return;}
+            if(!data.content||!data.content[0]){setExtractMsg("No response content.");setExtracting(false);return;}
+            var txt=data.content[0].text||"";
+            var map={"DURATION:":"Duration","DISTANCE:":"Distance","ACTIVE CAL:":"Active Cal","AVG HR:":"Avg HR","MAX HR:":"Max HR","MIN HR:":"Min HR","PACE:":"Pace","ELEV GAIN:":"Elev Gain","AVG SPEED:":"Avg Speed","YARDS:":"Yards","SWIM PACE:":"Swim Pace","LAPS:":"Laps"};
+            Object.keys(map).forEach(function(lbl){
+              var v=findVal(txt,lbl);
+              if(v&&!fields[map[lbl]]){fields[map[lbl]]=v;found++;}
+            });
+            cb();
+          }).catch(function(err){setExtractMsg("Error: "+String(err));setExtracting(false);});
+        }catch(err){cb();}
+      };
+      reader.readAsDataURL(file);
+    }
+    function next(idx){
+      if(idx>=allFiles.length){
+        if(found>0){
+          var card={type:label,fields:fields,ts:new Date().toISOString()};
+          setLogForm(function(prev){var acts=prev.activities?prev.activities.slice():[];acts.push(card);return Object.assign({},prev,{activities:acts});});
+          setExtractMsg("Got it - "+found+" fields saved under \""+label+"\".");
+          setActivityLabel("");
+        }else{
+          setExtractMsg("No stats found.");
+        }
+        setExtracting(false);
+        return;
+      }
+      parseOne(allFiles[idx],function(){next(idx+1);});
+    }
+    next(0);
+  }
+
+  function goToDay(day){
+    if(!day)return;
+    setSelDay(day);
+    setLogForm(logData[dkey(day.date)]||{});
+    setPasteMsg("");setPasteText("");setExtractMsg("");
+  }
+
+  var filteredDays=activePhase===0?allDays:allDays.filter(function(d){return d.phase===activePhase;});
+  var monthGrids=buildGrids(filteredDays);
+  var phaseInfo=getPh(activePhase);
+  var selPhase=selDay?getPh(selDay.phase):null;
+  var dayColor=selDay?DOT[selDay.type]:"#FF9900";
+
+  var completed=0;var partialCount=0;var missedCount=0;
+  var doneKeys=Object.keys(dayDone);
+  for(var dki=0;dki<doneKeys.length;dki++){if(dayDone[doneKeys[dki]])completed++;}
+  for(var ami=0;ami<allDays.length;ami++){
+    var ad=allDays[ami];var adk=dkey(ad.date);
+    if(dayDone[adk])continue;
+    var ats=ad.steps.length;var ads=0;
+    for(var asi=0;asi<ats;asi++){if(checked[skey(ad.date,asi)])ads++;}
+    if(ads>0)partialCount++;
+    else if(ad.date<today0&&ad.dateStr!==todayStr)missedCount++;
+  }
+
+  var logEntries=Object.keys(logData).map(function(k){return Object.assign({k:k},logData[k]);}).filter(function(e){return e.ts;}).sort(function(a,b){return new Date(b.ts)-new Date(a.ts);});
+  var selDayIdx=selDay?allDays.findIndex(function(d){return d.dateStr===selDay.dateStr;}):-1;
+  var prevDay=selDayIdx>0?allDays[selDayIdx-1]:null;
+  var nextDay=selDayIdx>=0&&selDayIdx<allDays.length-1?allDays[selDayIdx+1]:null;
+
+  var safeBottom="env(safe-area-inset-bottom)";
+  var padTop="calc(16px + env(safe-area-inset-top))";
+  var padBottom="calc(48px + env(safe-area-inset-bottom))";
+  var maxH="calc(85vh - env(safe-area-inset-bottom))";
+  var dayPanelH="calc(88vh - env(safe-area-inset-bottom))";
+
+  return (
+    <div style={{background:"#FAFAF8",minHeight:"100vh",overflow:(selDay||selEx)?"hidden":"visible",paddingBottom:safeBottom,margin:0,padding:0}}>
+
+      <div style={{background:"#fff",padding:"16px 20px 16px",paddingTop:padTop,borderBottom:"1px solid #E3DED9"}}>
+        <h1 style={{margin:"0 0 1px",fontSize:28,fontWeight:700,color:"#1C1A18"}}>Trail Training <span style={{fontWeight:400}}>{String.fromCodePoint(0x1F97E)+String.fromCodePoint(0x1F332)+String.fromCodePoint(0x1F3D4)+String.fromCodePoint(0x26FA)}</span></h1>
+        <p style={{margin:"0 0 6px",fontSize:15,color:"#8C8884"}}>3 days - 30 lbs - 30 miles</p>
+        <div style={{marginBottom:0}}>
+          <div style={{display:"flex",height:6,borderRadius:3,overflow:"hidden"}}>
+            {allDays.map(function(d,di){
+              var dk=dkey(d.date);
+              var isDoneDay=!!dayDone[dk];
+              var ts=d.steps.length;var ds=0;
+              for(var si=0;si<ts;si++){if(checked[skey(d.date,si)])ds++;}
+              var isPartialDay=ds>0&&!isDoneDay;
+              var isPastDay=d.date<today0&&d.dateStr!==todayStr;
+              var isToday2=d.dateStr===todayStr;
+              var col=isDoneDay?"#34C759":isPartialDay?"#007AFF":isPastDay?"#FF3B30":isToday2?"#C5C0BB":"#E3DED9";
+              return <div key={di} style={{flex:1,background:col}} />;
+            })}
+          </div>
+          <div style={{display:"flex",gap:10,marginTop:5}}>
+            <span style={{fontSize:11,color:"#34C759",fontWeight:600}}>{completed} done</span>
+            {partialCount>0&&<span style={{fontSize:11,color:"#007AFF",fontWeight:600}}>{partialCount} partial</span>}
+            {missedCount>0&&<span style={{fontSize:11,color:"#FF3B30",fontWeight:600}}>{missedCount} missed</span>}
+            <span style={{fontSize:11,color:"#C5C0BB",marginLeft:"auto"}}>{Math.min(allDays.length,Math.max(0,Math.floor((today0-new Date(2026,4,26))/86400000)+1))}/<span style={{fontWeight:700,color:"#8C8884"}}>{allDays.length}</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{background:"#fff",borderBottom:"1px solid #E3DED9",display:"flex"}}>
+        {["cal","log","ex"].map(function(t){
+          var lbl={cal:"Calendar",log:"Training Log",ex:"Exercise Guide"}[t];
+          var ac=view===t;
+          return (<button key={t} onClick={function(){setView(t);}} style={{flex:1,padding:"8px 0",border:"none",background:"transparent",fontSize:13,fontWeight:ac?600:400,color:ac?"#007AFF":"#8C8884",cursor:"pointer",borderBottom:ac?"2px solid #007AFF":"2px solid transparent"}}>{lbl}</button>);
+        })}
+      </div>
+
+      {view==="ex"&&(
+        <div style={{padding:"11px 20px"}}>
+          <p style={{margin:"0 0 4px",fontSize:20,fontWeight:700,color:"#1C1A18"}}>Exercise Guide</p>
+          <p style={{margin:"0 0 16px",fontSize:14,color:"#8C8884"}}>Tap any exercise for instructions.</p>
+          {Object.keys(EX).map(function(key){
+            var ex=EX[key];
+            return (
+              <div key={key} onClick={function(){setSelEx(EX[key]);}} style={{background:"#fff",borderRadius:12,padding:"14px 16px",marginBottom:8,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div>
+                  <p style={{margin:"0 0 2px",fontSize:14,fontWeight:600,color:"#1C1A18"}}>{ex.name}</p>
+                  <p style={{margin:0,fontSize:12,color:"#8C8884"}}>{ex.muscles}</p>
+                </div>
+                <span style={{fontSize:18,color:"#C5C0BB"}}>&#8250;</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {view==="log"&&(
+        <div style={{padding:"11px 20px"}}>
+          <p style={{margin:"0 0 16px",fontSize:20,fontWeight:700,color:"#1C1A18"}}>Training Log</p>
+          {logEntries.length===0&&<div style={{background:"#fff",borderRadius:16,padding:"24px",textAlign:"center"}}><p style={{color:"#8C8884",margin:0}}>No entries yet. Tap any day to log it.</p></div>}
+          {logEntries.map(function(entry,i){
+            var gymWeights=[];
+            if(entry.activityType==="gym"){
+              Object.keys(entry).forEach(function(k){
+                if(k.indexOf("wt_")===0){
+                  var exKey=k.slice(3);
+                  var exName=EX[exKey]?EX[exKey].name:exKey;
+                  var reps=entry["reps_"+exKey]||"";
+                  if(entry[k])gymWeights.push({name:exName,wt:entry[k],reps:reps});
+                }
+              });
+            }
+            return (
+              <div key={i} style={{background:"#fff",borderRadius:16,padding:"14px 16px",marginBottom:10}}>
+                <p style={{margin:"0 0 2px",fontSize:12,fontWeight:600,color:"#8C8884"}}>{entry.dateLabel}</p>
+                <p style={{margin:"0 0 10px",fontSize:11,color:"#C5C0BB"}}>{entry.activity}</p>
+                {entry.activities&&entry.activities.length>0&&(
+                  <div style={{marginBottom:gymWeights.length||entry.notes?8:0}}>
+                    {entry.activities.map(function(act,ai){
+                      var typeColor=PILL_COLORS[act.type]||"#34C759";
+                      return (
+                        <div key={ai} style={{background:"#F8F8F8",borderRadius:8,padding:"8px 10px",marginBottom:6}}>
+                          <div style={{display:"flex",alignItems:"center",gap:5,marginBottom:5}}>
+                            <div style={{width:7,height:7,borderRadius:"50%",background:typeColor}} />
+                            <p style={{margin:0,fontSize:11,fontWeight:700,color:"#3A3835"}}>{act.type}</p>
+                          </div>
+                          <div style={{display:"flex",flexWrap:"wrap",gap:"5px 14px"}}>
+                            {Object.keys(act.fields).map(function(fk){return (
+                              <div key={fk}><span style={{fontSize:9,color:"#ADA9A5",display:"block"}}>{fk}</span><span style={{fontSize:13,fontWeight:700,color:"#1C1A18"}}>{act.fields[fk]}</span></div>
+                            );})}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {gymWeights.length>0&&(
+                  <div style={{borderTop:"1px solid #FAFAF8",paddingTop:8,marginTop:4,marginBottom:entry.notes?8:0}}>
+                    <p style={{margin:"0 0 6px",fontSize:10,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.5}}>Weights</p>
+                    {gymWeights.map(function(gw,gi){return (
+                      <div key={gi} style={{display:"flex",justifyContent:"space-between",alignItems:"baseline"}}>
+                        <span style={{fontSize:12,color:"#3A3835"}}>{gw.name}</span>
+                        <span style={{fontSize:12,fontWeight:600,color:"#1C1A18"}}>{gw.wt} lbs{gw.reps?" - "+gw.reps:""}</span>
+                      </div>
+                    );})}
+                  </div>
+                )}
+                {entry.notes&&<p style={{margin:0,fontSize:13,color:"#3A3835",lineHeight:1.5,borderTop:"1px solid #E3DED9",paddingTop:8}}>{entry.notes}</p>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {view==="cal"&&(
+        <div>
+          <div style={{background:"#fff",borderBottom:"1px solid #E3DED9",padding:"8px 20px"}}>
+            <div style={{display:"flex",alignItems:"center",flexWrap:"nowrap"}}>
+              {[{id:0,label:"ALL"}].concat(PHASES.map(function(p){return {id:p.id,label:p.name.toUpperCase()};})).map(function(tab,idx){
+                var ac=activePhase===tab.id;
+                return (
+                  <React.Fragment key={tab.id}>
+                    {idx>0&&<span style={{color:"#CFC9C4",fontSize:11,padding:"0 6px",userSelect:"none"}}>|</span>}
+                    <button onClick={function(){setPhase(tab.id);setSelDay(null);}} style={{padding:0,border:"none",background:"transparent",fontSize:11,fontWeight:ac?700:400,color:ac?"#1C1A18":"#8C8884",cursor:"pointer",whiteSpace:"nowrap"}}>{tab.label}</button>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+
+          {activePhase!==0&&phaseInfo&&(
+            <div style={{padding:"14px 20px 0"}}>
+              <div style={{background:"#F7F4F1",borderRadius:16,padding:"14px 16px"}}>
+                <p style={{margin:"0 0 2px",fontSize:11,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.8}}>{phaseInfo.name} - {phaseInfo.dates}</p>
+                <p style={{margin:"0 0 10px",fontSize:15,fontWeight:500,color:"#1C1A18"}}>{phaseInfo.focus}</p>
+                {phaseInfo.notes.map(function(n,i){return (<div key={i} style={{display:"flex",gap:8,alignItems:"flex-start",marginBottom:7}}><div style={{width:6,height:6,borderRadius:"50%",background:"#C5C0BB",marginTop:7,flexShrink:0}} /><span style={{fontSize:13,color:"#3A3835",lineHeight:1.5}}>{n}</span></div>);})}
+              </div>
+            </div>
+          )}
+
+
+
+          <div style={{padding:"0 12px",background:"#FAFAF8",paddingTop:6,paddingBottom:6}}>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:4}}>
+              {DW.map(function(d,i){
+                var tc=i===(new Date().getDay()+6)%7;
+                return (
+                  <div key={i} style={{display:"flex",justifyContent:"center",alignItems:"center"}}>
+                    <div style={{width:24,height:24,borderRadius:"50%",background:tc?"#007AFF":"#E3DED9",display:"flex",alignItems:"center",justifyContent:"center"}}>
+                      <span style={{fontSize:12,fontWeight:500,color:"#fff"}}>{d}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {monthGrids.map(function(mg){
+            return (
+              <div key={mg.year+"-"+mg.month} style={{padding:"6px 12px 0"}}>
+                <p style={{margin:"0 0 8px",fontSize:16,fontWeight:700,color:"#1C1A18"}}>{MN[mg.month]} <span style={{fontWeight:400,color:"#8C8884"}}>{mg.year}</span></p>
+                <div style={{display:"flex",flexDirection:"column",gap:4}}>
+                  {mg.weeks.map(function(week,wi){
+                    var firstDay=null;for(var wci=0;wci<week.length;wci++){if(week[wci]){firstDay=week[wci];break;}}
+                    var prevLastDay=null;if(wi>0){for(var wpci=6;wpci>=0;wpci--){if(mg.weeks[wi-1][wpci]){prevLastDay=mg.weeks[wi-1][wpci];break;}}}
+                    var showPhaseDiv=firstDay&&prevLastDay&&firstDay.phase!==prevLastDay.phase;
+                    var divPh=showPhaseDiv?getPh(firstDay.phase):null;
+                    return (
+                      <div key={wi}>
+                      {showPhaseDiv&&divPh&&<div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 0 2px"}}><div style={{flex:1,height:1,background:divPh.color,opacity:0.5}} /><span style={{fontSize:9,fontWeight:700,color:divPh.color,letterSpacing:1,whiteSpace:"nowrap"}}>{divPh.name.toUpperCase()}</span><div style={{flex:1,height:1,background:divPh.color,opacity:0.5}} /></div>}
+                      <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:4}}>
+                        {week.map(function(day,di){
+                          if(!day)return <div key={di} style={{minHeight:66}} />;
+                          var ph=getPh(day.phase);
+                          var isToday=day.dateStr===todayStr;
+                          var isSel=selDay&&selDay.dateStr===day.dateStr;
+                          var isPeakTest=day.dateStr===PEAKT1||day.dateStr===PEAKT2;
+                          var isWknd=di>=5;
+                          var done=!!dayDone[dkey(day.date)];
+                          var totalSteps=day.steps.length;
+                          var doneSteps=0;
+                          for(var si=0;si<totalSteps;si++){if(checked[skey(day.date,si)])doneSteps++;}
+                          var partial=doneSteps>0&&!done;
+                          var bgC=isSel&&ph?ph.lb:isPeakTest?"#FFF8F0":isWknd?"#EDEBE7":"#fff";
+                          var bdC=isSel&&ph?ph.color:isToday?"#007AFF":isPeakTest?"#FF9500":"transparent";
+                          var isMissed=!done&&!partial&&day.date<today0&&day.dateStr!==todayStr;
+                          return (
+                            <div key={di} ref={isToday?todayRef:null} onClick={function(){if(isSel){setSelDay(null);}else{goToDay(day);}}} style={{background:bgC,borderRadius:10,padding:"6px 2px",cursor:"pointer",border:"1px solid "+bdC,height:60,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,position:"relative"}}>
+                              {done&&<div style={{position:"absolute",top:2,right:2,width:12,height:12,borderRadius:"50%",background:"#34C759",display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{fontSize:8,color:"#fff",fontWeight:700}}>&#10003;</span></div>}
+                              {partial&&!done&&<div style={{position:"absolute",top:2,right:2,width:12,height:12,borderRadius:"50%",overflow:"hidden"}}><div style={{position:"absolute",right:0,top:0,width:6,height:12,background:"#34C759"}} /></div>}
+                              {isMissed&&<div style={{position:"absolute",top:2,right:2,width:12,height:12}}><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="none" stroke="#FF3B30" strokeWidth="1"/><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="#FF3B30" strokeWidth="1"/></svg></div>}
+                              <div style={{width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                                <span style={{fontSize:11,fontWeight:isToday?700:400,color:"#1C1A18"}}>{day.date.getDate()}</span>
+                              </div>
+                              <span style={{fontSize:9,color:"#635F5C",textAlign:"center",lineHeight:1.25,padding:"0 2px",overflow:"hidden",display:"block",width:"100%",whiteSpace:"pre-line"}}>{TLBL[day.type]}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {selDay&&<div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.35)",zIndex:199}} onClick={function(){setSelDay(null);}} />}
+      {selDay&&selPhase&&(
+        <div style={{position:"fixed",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #E3DED9",borderRadius:"20px 20px 0 0",zIndex:200,height:dayPanelH,display:"flex",flexDirection:"column"}}
+          onTouchStart={function(e){if(e.touches.length===1)e.currentTarget._tx=e.touches[0].clientX;}}
+          onTouchEnd={function(e){var tx=e.currentTarget._tx;if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;e.currentTarget._tx=null;if(Math.abs(dx)<40)return;if(dx<0&&nextDay)goToDay(nextDay);if(dx>0&&prevDay)goToDay(prevDay);}}
+        >
+          <div style={{padding:"14px 20px 0",flexShrink:0,position:"relative"}}>
+            <div style={{width:36,height:4,borderRadius:2,background:"#E3DED9",margin:"0 auto 12px"}} />
+            <CloseBtn onClick={function(){setSelDay(null);}} />
+            <div style={{marginBottom:6,paddingRight:36}}>
+              <p style={{margin:"0 0 1px",fontSize:13,fontWeight:selDay.dateStr===todayStr?700:400,color:selDay.dateStr===todayStr?dayColor:"#8C8884"}}>
+                {FD[selDay.date.getDay()]}
+                {" | "}
+                {FM[selDay.date.getMonth()]+" "+selDay.date.getDate()}
+                {" | "}
+                {selPhase.name}
+              </p>
+              <p style={{margin:"0 0 3px",fontSize:19,fontWeight:600,color:"#1C1A18"}}>{selDay.label}</p>
+              <div ref={doneBtnRef} style={{display:"flex",gap:8,alignItems:"center"}}>
+                <div style={{width:8,height:8,borderRadius:"50%",background:DOT[selDay.type]}} />
+                <span style={{fontSize:12,color:"#8C8884"}}>{TLBL[selDay.type]}</span>
+                {dayDone[dkey(selDay.date)]
+                  ?<button onClick={function(){undoAllDone(selDay);}} style={{padding:"8px 20px",borderRadius:20,border:"1px solid "+dayColor,background:dayColor,color:"#fff",fontSize:12,fontWeight:500,cursor:"pointer",whiteSpace:"nowrap"}}>DONE</button>
+                  :<button onClick={function(){markAllDone(selDay);}} style={{padding:"8px 20px",borderRadius:20,border:"1px solid #C5C0BB",background:"transparent",color:"#8C8884",fontSize:12,fontWeight:500,cursor:"pointer",whiteSpace:"nowrap"}}>DONE</button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div style={{overflowY:"auto",flex:1,padding:"0 20px",paddingBottom:padBottom}}>
+            <p style={{margin:"8px 0 8px",fontSize:11,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.6}}>Today's Plan</p>
+            <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
+              {selDay.steps.map(function(step,i){
+                var isDone=!!checked[skey(selDay.date,i)];
+                var exRef=isEx(step);
+                var isHdr=typeof step==="string"&&step.indexOf("HDR:")===0;
+                var isNote=typeof step==="string"&&step.indexOf("NOTE:")===0;
+                var isIwt=typeof step==="string"&&step.indexOf("IWT:")===0;
+                var iwtDur=isIwt?step.slice(4):null;
+                var label=isHdr?step.slice(4):isNote?step.slice(5):resolveStep(step);
+                var exKey=exRef?step.slice(3):null;
+                var isWeighted=exRef&&exKey&&WEIGHTED.indexOf(exKey)>=0;
+                var wk="wt_"+exKey;var rk="reps_"+exKey;var sk="sets_"+exKey;var hk="ht_"+exKey;var rowStep=exKey==="row"?5:5;var rowMin=exKey==="row"?2.5:0;
+                if(isHdr){return (<div key={i} style={{marginTop:12,marginBottom:2}}><p style={{margin:0,fontSize:11,fontWeight:700,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.8}}>{label}</p></div>);}
+                if(isNote){return (<div key={i} style={{marginLeft:34,marginTop:2,marginBottom:4}}><p style={{margin:0,fontSize:12,color:"#8C8884",fontStyle:"italic",lineHeight:1.5}}>{label}</p></div>);}
+                if(isIwt){return (
+                  <div key={i} style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+                    <div onClick={function(){toggleStep(selDay,i,selDay.steps.length);}} style={{width:24,height:24,borderRadius:"50%",flexShrink:0,border:"1px solid "+dayColor,background:isDone?dayColor:"transparent",display:"flex",alignItems:"center",justifyContent:"center",marginTop:1,cursor:"pointer"}}>
+                      {isDone?<span style={{fontSize:12,color:"#fff",fontWeight:700}}>&#10003;</span>:<span style={{fontSize:12,fontWeight:500,color:dayColor}}>{i+1}</span>}
+                    </div>
+                    <div style={{flex:1}}>
+                      <span onClick={function(){toggleStep(selDay,i,selDay.steps.length);}} style={{fontSize:14,color:isDone?"#C5C0BB":"#1C1A18",lineHeight:1.6,textDecoration:isDone?"line-through":"none",cursor:"pointer",fontWeight:600}}>IWT Walk</span>
+                      <p style={{margin:"2px 0 4px",fontSize:12,color:"#635F5C"}}>{iwtDur}</p>
+                      {!isDone&&<button onClick={function(){setShowIwtGuide(true);}} style={{display:"block",fontSize:11,color:dayColor,background:"none",border:"none",padding:0,cursor:"pointer",textAlign:"left"}}>Instructions &#8250;</button>}
+                    </div>
+                  </div>
+                );}
+                return (
+                  <div key={i} style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+                    <div onClick={function(){toggleStep(selDay,i,selDay.steps.length);}} style={{width:24,height:24,borderRadius:"50%",flexShrink:0,border:"1px solid "+dayColor,background:isDone?dayColor:"transparent",display:"flex",alignItems:"center",justifyContent:"center",marginTop:1,cursor:"pointer"}}>
+                      {isDone?<span style={{fontSize:12,color:"#fff",fontWeight:700}}>&#10003;</span>:<span style={{fontSize:12,fontWeight:500,color:dayColor}}>{i+1}</span>}
+                    </div>
+                    <div style={{flex:1}}>
+                      <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                        <span onClick={function(){toggleStep(selDay,i,selDay.steps.length);}} style={{fontSize:14,color:isDone?"#C5C0BB":"#1C1A18",lineHeight:1.6,textDecoration:isDone?"line-through":"none",cursor:"pointer",fontWeight:600}}>{label}</span>
+                        {exRef&&EX[exKey]&&EX[exKey].video&&(
+                          <button onClick={function(e){e.stopPropagation();window.open(EX[exKey].video,"_blank");}} style={{display:"inline-flex",flexShrink:0,background:"none",border:"none",padding:0,cursor:"pointer"}}>
+                            <YTIcon w={27} h={19} />
+                          </button>
+                        )}
+                      </div>
+                      {exRef&&EX[exKey]&&EX[exKey].sets&&!isDone&&<p style={{margin:"2px 0",fontSize:12,color:"#635F5C"}}>{EX[exKey].sets.split("|").map(function(pt,pi){return pi===0?pt.trim():String.fromCharCode(183)+" "+pt.trim();}).join(" ")}</p>}
+                      {exRef&&!isDone&&EX[exKey]&&<button onClick={function(){setSelEx(EX[exKey]);}} style={{display:"block",fontSize:11,color:dayColor,background:"none",border:"none",padding:0,cursor:"pointer",textAlign:"left"}} onClick={function(){if(doneBtnRef.current){var rect=doneBtnRef.current.getBoundingClientRect();setExPanelTop(rect.top);}setSelEx(EX[exKey]);}}>Instructions &#8250;</button>}
+                      {isWeighted&&(
+                        <div style={{display:"flex",gap:6,marginTop:8}}>
+                          <StepInput label="Weight" value={logForm[wk]} step={rowStep} min={rowMin} placeholder={lastWeights[exKey+"_wt"]||"lbs"} suggestion={!logForm[wk]&&lastWeights[exKey+"_wt"]?lastWeights[exKey+"_wt"]:null} onChange={function(v){
+                          setLogForm(function(p){var n=Object.assign({},p);n[wk]=v;return n;});
+                          setLastWeights(function(lw){var next=Object.assign({},lw);next[exKey+"_wt"]=v;lastWeightsRef.current=next;setTimeout(persistNow,500);return next;});
+                        }} />
+                          <StepInput label="Reps" value={logForm[rk]} step={1} min={0} placeholder="0" onChange={function(v){setLogForm(function(p){var n=Object.assign({},p);n[rk]=v;return n;});}} />
+                          <StepInput label="Sets" value={logForm[sk]} step={1} min={0} placeholder="0" onChange={function(v){setLogForm(function(p){var n=Object.assign({},p);n[sk]=v;return n;});}} />
+                          {exKey==="stepUp"&&<StepInput label="Height" value={logForm[hk]} step={1} min={0} placeholder="in" onChange={function(v){setLogForm(function(p){var n=Object.assign({},p);n[hk]=v;return n;});}} />}
+                        </div>
+                      )}
+                      {exKey==="decompHang"&&!isDone&&(
+                        <div style={{display:"flex",gap:6,alignItems:"center",marginTop:8}}>
+                          <StepInput label="Min" value={logForm["hangMin"]} step={1} min={0} placeholder="0" onChange={function(v){setLogForm(function(p){var n=Object.assign({},p);n["hangMin"]=v;return n;});}} />
+                          <StepInput label="Sec" value={logForm["hangSec"]} step={5} min={0} placeholder="0" onChange={function(v){setLogForm(function(p){var n=Object.assign({},p);n["hangSec"]=v;return n;});}} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{borderTop:"1px solid #E3DED9",paddingTop:16}}>
+              <p style={{margin:"0 0 6px",fontSize:11,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.6}}>Upload Activity Screenshots</p>
+              <div style={{display:"flex",flexWrap:"nowrap",gap:4,marginBottom:10}}>
+                {ACT_TYPES.map(function(t){
+                  var sel=activityLabel===t;
+                  var pc=PILL_COLORS[t]||"#C5C0BB";
+                  return (
+                    <label key={t} onClick={function(){setActivityLabel(t);actLabelRef.current=t;setExtractMsg("");}} style={{flex:1,padding:"6px 2px",borderRadius:20,border:"1px solid "+pc,background:sel?pc:"transparent",color:sel?"#fff":pc,fontSize:11,fontWeight:500,textAlign:"center",whiteSpace:"nowrap",display:"block",cursor:"pointer",userSelect:"none",WebkitUserSelect:"none"}}>
+                      {extracting&&sel?"...":t}
+                      <input type="file" accept="image/*" multiple style={{display:"none"}} onChange={function(e){handleScreenshot(e,t);}} />
+                    </label>
+                  );
+                })}
+              </div>
+              {extractMsg!==""&&<p style={{margin:"-2px 0 10px",fontSize:12,color:extractMsg.indexOf("Got")===0?"#34C759":"#FF3B30",textAlign:"center"}}>{extractMsg}</p>}
+              {logForm.activities&&logForm.activities.length>0&&(
+                <div style={{marginBottom:12}}>
+                  {logForm.activities.map(function(act,ai){
+                    var typeColor=PILL_COLORS[act.type]||"#34C759";
+                    return (
+                      <div key={ai} style={{background:"#fff",borderRadius:12,padding:"12px 14px",marginBottom:8,border:"1px solid #E3DED9"}}>
+                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                          <div style={{display:"flex",alignItems:"center",gap:6}}>
+                            <div style={{width:8,height:8,borderRadius:"50%",background:typeColor}} />
+                            <p style={{margin:0,fontSize:13,fontWeight:700,color:"#1C1A18"}}>{act.type}</p>
+                          </div>
+                          <button onClick={function(){setLogForm(function(prev){var acts=prev.activities.filter(function(_,idx){return idx!==ai;});return Object.assign({},prev,{activities:acts});});}} style={{background:"none",border:"none",color:"#C5C0BB",fontSize:14,cursor:"pointer",padding:"0 2px"}}>&#10005;</button>
+                        </div>
+                        <div style={{display:"flex",flexWrap:"wrap",gap:"8px 18px"}}>
+                          {Object.keys(act.fields).map(function(fk){
+                            return (<div key={fk}><span style={{fontSize:10,color:"#8C8884",display:"block"}}>{fk}</span><span style={{fontSize:15,fontWeight:700,color:"#1C1A18"}}>{act.fields[fk]}</span></div>);
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <textarea value={pasteText} onChange={function(e){setPasteText(e.target.value);setPasteMsg("");}} placeholder="Or paste workout stats text here..." rows={2} style={{width:"100%",border:"1px solid #E3DED9",borderRadius:10,padding:"11px 20px",fontSize:15,color:"#1C1A18",background:"#F7F4F1",resize:"none",boxSizing:"border-box",outline:"none",marginBottom:8}} />
+              {pasteMsg!==""&&<p style={{margin:"-6px 0 10px",fontSize:12,color:"#635F5C",textAlign:"center"}}>{pasteMsg}</p>}
+              {selDay.type==="hike"&&(
+                <div style={{marginBottom:10}}>
+                  <p style={{margin:"0 0 4px",fontSize:13,fontWeight:500,color:"#3A3835"}}>Pack Weight (lbs)</p>
+                  <input type="number" min="0" value={logForm.packWeight||""} placeholder="e.g. 15" onChange={function(e){var v=e.target.value;setLogForm(function(p){var n=Object.assign({},p);n.packWeight=v;return n;});}} style={{width:"100%",border:"1px solid #E3DED9",borderRadius:10,padding:"11px 20px",fontSize:16,color:"#1C1A18",background:"#F7F4F1",boxSizing:"border-box",outline:"none"}} />
+                </div>
+              )}
+              <div style={{marginBottom:14}}>
+                <p style={{margin:"0 0 4px",fontSize:13,fontWeight:500,color:"#3A3835"}}>Notes</p>
+                <textarea value={logForm.notes||""} placeholder="How did it feel? Any symptoms?" rows={3} onChange={function(e){var v=e.target.value;setLogForm(function(p){var n=Object.assign({},p);n.notes=v;return n;});}} style={{width:"100%",border:"1px solid #E3DED9",borderRadius:10,padding:"8px 12px",fontSize:16,color:"#1C1A18",background:"#F7F4F1",resize:"none",boxSizing:"border-box",outline:"none"}} />
+              </div>
+              <button onClick={function(){saveLog(selDay);}} style={{padding:"8px 20px",borderRadius:20,border:"1px solid "+(logSaved?"#34C759":"#C5C0BB"),background:logSaved?"#34C759":"transparent",color:logSaved?"#fff":"#8C8884",fontSize:12,fontWeight:500,cursor:"pointer"}}>
+                {logSaved?"Saved":"Save Log Entry"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showIwtGuide&&(
+        <div>
+          <div onClick={function(){setShowIwtGuide(false);}} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.35)",zIndex:299}} />
+          <div style={{position:"fixed",top:"24%",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #E3DED9",borderRadius:"20px 20px 0 0",zIndex:300,display:"flex",flexDirection:"column"}}>
+            <div style={{padding:"14px 20px 12px",flexShrink:0,position:"relative"}}>
+              <div style={{width:36,height:4,borderRadius:2,background:"#E3DED9",margin:"0 auto 12px"}} />
+              <CloseBtn onClick={function(){setShowIwtGuide(false);}} />
+              <div style={{paddingRight:36}}>
+                <p style={{margin:"0 0 2px",fontSize:11,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.8}}>How It Works</p>
+                <p style={{margin:0,fontSize:20,fontWeight:700,color:"#1C1A18"}}>Interval Walking Training</p>
+              </div>
+            </div>
+            <div style={{overflowY:"auto",padding:"0 20px",paddingBottom:40,flex:1}}>
+              <div style={{background:"#FAFAF8",borderRadius:12,padding:"14px",marginBottom:14}}>
+                {["Walk at a hard pace for 3 minutes. You should be breathing heavily and only able to say a few words at a time. Drive your hips forward, pump your arms, stay upright. No running.","Walk at an easy pace for 3 minutes. You should be able to hold a full conversation. This is active recovery, not a stroll.","Repeat for your target time or distance. For 30-minute sessions that is 5 rounds. For distance-based walks, keep the pattern until you reach your target."].map(function(line,li){return(
+                  <div key={li} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:10}}>
+                    <div style={{width:24,height:24,borderRadius:"50%",border:"1px solid #C5C0BB",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>
+                      <span style={{fontSize:12,fontWeight:500,color:"#8C8884"}}>{li+1}</span>
+                    </div>
+                    <span style={{fontSize:14,color:"#3A3835",lineHeight:1.6,paddingTop:2}}>{line}</span>
+                  </div>
+                );})}
+              </div>
+              <p style={{margin:"0 0 16px",fontSize:13,color:"#635F5C",lineHeight:1.6}}><span style={{fontWeight:600,color:"#1C1A18"}}>Note: </span>The hard intervals should feel genuinely challenging by rounds 3 and 4. If you can talk freely during the fast walk, go faster.</p>
+            </div>
+          </div>
+        </div>
+      )}
+      {selEx&&(
+        <div>
+          <div onClick={function(){setSelEx(null);}} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.35)",zIndex:299}} />
+          <div style={{position:"fixed",top:exPanelTop!=null?exPanelTop+"px":"24%",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #E3DED9",borderRadius:"20px 20px 0 0",zIndex:300,display:"flex",flexDirection:"column"}}>
+            <div style={{padding:"14px 20px 12px",flexShrink:0,position:"relative"}}>
+              <div style={{width:36,height:4,borderRadius:2,background:"#E3DED9",margin:"0 auto 12px"}} />
+              <CloseBtn onClick={function(){setSelEx(null);}} />
+              <div style={{paddingRight:36}}>
+                <p style={{margin:"0 0 2px",fontSize:11,fontWeight:600,color:"#8C8884",textTransform:"uppercase",letterSpacing:0.8}}>Exercise Guide</p>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:2}}>
+                  <p style={{margin:0,fontSize:20,fontWeight:700,color:"#1C1A18"}}>{selEx.name}</p>
+                  {selEx.video&&(
+                    <button onClick={function(){window.open(selEx.video,"_blank");}} style={{display:"inline-flex",flexShrink:0,background:"none",border:"none",padding:0,cursor:"pointer"}}>
+                      <YTIcon w={34} h={24} />
+                    </button>
+                  )}
+                </div>
+                <p style={{margin:"0 0 4px",fontSize:12,color:"#8C8884"}}>{selEx.muscles}</p>
+                {selEx.sets&&<p style={{margin:0,fontSize:13,fontWeight:600,color:"#3A3835"}}>{selEx.sets}</p>}
+              </div>
+            </div>
+            <div style={{overflowY:"auto",padding:"0 20px",paddingBottom:padBottom,flex:1}}>
+              <div style={{background:"#FAFAF8",borderRadius:12,padding:"14px",marginBottom:14}}>
+                <p style={{margin:"0 0 10px",fontSize:12,fontWeight:600,color:"#1C1A18"}}>How to do it</p>
+                {selEx.cues.split("|").map(function(line,i){
+                  var t=line.trim();
+                  if(!t)return null;
+                  return (
+                    <div key={i} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:10}}>
+                      <div style={{width:24,height:24,borderRadius:"50%",border:"1px solid #C5C0BB",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>
+                        <span style={{fontSize:12,fontWeight:500,color:"#8C8884"}}>{i+1}</span>
+                      </div>
+                      <span style={{fontSize:14,color:"#3A3835",lineHeight:1.6,paddingTop:2}}>{t}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p style={{margin:"0 0 16px",fontSize:13,color:"#635F5C",lineHeight:1.6}}><span style={{fontWeight:600,color:"#1C1A18"}}>Note: </span>{selEx.note}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+
+ReactDOM.render(React.createElement(App,null),document.getElementById("root"));
+  </script>
+</body>
+</html>
